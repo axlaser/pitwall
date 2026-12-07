@@ -34,6 +34,8 @@ Not a status line: a status line is a script run on every refresh. pitwall is a 
 
 Needs Claude Code 2.1.299 or later. Restart once to get the themes in `/theme`.
 
+pitwall runs in the terminal. In the desktop app it stays off: no box, no panel, no sounds.
+
 <details>
 <summary>Shell, desktop app, update, uninstall</summary>
 

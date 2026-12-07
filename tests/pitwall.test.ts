@@ -138,11 +138,8 @@ test('a tool row shortens a path by either separator', () => {
   expect(shortPath('C:\\Users\\anabel\\a.ts', windows)).toBe('C:\\Users\\anabel\\a.ts')
 })
 
-for (const surface of ['terminal', 'desktop'] as const) {
-  const figureIn = async (ui: Pick<Awaited<ReturnType<Engine['ui']['mount']>>, 'find'>, key: string) =>
-    (await (surface === 'terminal' ? ui.find({ type: 'Text', in: key }) : ui.find({ key })))?.text
-
-  if (surface === 'terminal') test(`${surface}: the band draws the measured context and the turn's tokens as each request lands`, async ($, on) => {
+for (const surface of ['terminal'] as const) {
+  test(`${surface}: the band draws the measured context and the turn's tokens as each request lands`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
 
@@ -337,7 +334,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     return { clock, sets, ran, opened, step }
   }
 
-  for (const seed of seeds) if (surface === 'terminal') test(`${surface}: session start draws the repo row, git counts and version (${seedName(seed)})`, async ($, on) => {
+  for (const seed of seeds) test(`${surface}: session start draws the repo row, git counts and version (${seedName(seed)})`, async ($, on) => {
     const { clock, opened } = await seeded($, on, seed)
     const { size } = seed
     const cache = async (ui: { find: (q: { type: 'Text'; in: string }) => Promise<{ text?: string } | undefined> }) =>
@@ -419,7 +416,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     ])
   })
 
-  if (surface === 'terminal') test(`${surface}: the effort chip's picker flares its levels, confirms one through /effort and folds`, async ($, on) => {
+  test(`${surface}: the effort chip's picker flares its levels, confirms one through /effort and folds`, async ($, on) => {
     const { clock, ran, step } = await seeded($, on, seeds[0] as Seed)
     const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
     const isOffered = async (key: string) => (await ui.find({ key })) !== undefined
@@ -499,7 +496,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await chip()).toBe('high effort')
   })
 
-  for (const seed of seeds) if (surface === 'terminal') test(`${surface}: the model chip's picker names its models from the catalog and draws a wire to the pick (${seedName(seed)})`, async ($, on) => {
+  for (const seed of seeds) test(`${surface}: the model chip's picker names its models from the catalog and draws a wire to the pick (${seedName(seed)})`, async ($, on) => {
     const { clock, sets, step } = await seeded($, on, seed)
     await step('high', 'claude-opus-5-5')
     const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
@@ -593,7 +590,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(glided.corners).toEqual([fromEffort, toXhigh, toXhigh])
   })
 
-  if (surface === 'terminal') test(`${surface}: a section's header folds it, says what it holds, and keeps the choice`, async ($, on) => {
+  test(`${surface}: a section's header folds it, says what it holds, and keeps the choice`, async ($, on) => {
     const kept = engine(on)
     const clock = mock.clock(on)
     let afterWrites: Promise<string>[] | null = null
@@ -645,7 +642,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(kept.get('folded')).toEqual([])
   })
 
-  if (surface === 'terminal') test(`${surface}: the cost card splits the total by who asked, from the engine's request records`, async ($, on) => {
+  test(`${surface}: the cost card splits the total by who asked, from the engine's request records`, async ($, on) => {
     engine(on)
     mock.clock(on)
     on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1000, window: 200_000, percent: 1 }, rateLimits: [], cost: { usd: 0 } } }))
@@ -668,7 +665,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(split).toBe('━'.repeat(METER))
   })
 
-  if (surface === 'terminal') test(`${surface}: while agents work the cost card splits the cost as it stands, never past the whole`, async ($, on) => {
+  test(`${surface}: while agents work the cost card splits the cost as it stands, never past the whole`, async ($, on) => {
     engine(on)
     mock.clock(on)
     let ledger = 0
@@ -693,7 +690,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await shares()).toEqual(['$1.5000', '17%', '67%', '17%'])
   })
 
-  if (surface === 'terminal') test(`${surface}: a figure rolls to its new value, holding the cells it settles in`, async ($, on) => {
+  test(`${surface}: a figure rolls to its new value, holding the cells it settles in`, async ($, on) => {
     engine(on)
     await $.session.measure({ context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], changed: ['context'] })
     const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
@@ -714,7 +711,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await used()).toBe('9.0K')
   })
 
-  if (surface === 'terminal') test(`${surface}: the bar glides to the reading and Claude frolics in one spot while it works`, async ($, on) => {
+  test(`${surface}: the bar glides to the reading and Claude frolics in one spot while it works`, async ($, on) => {
     engine(on)
     await $.session.measure({ context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], changed: ['context'] })
     const working = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: { ...BAND, isWorking: true } })
@@ -750,7 +747,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([await has(idle, 'Ready', 'claude'), await colorOf(/^✓$/), await colorOf(/^Ready$/)]).toEqual(['Ready', 'green', 'green'])
   })
 
-  if (surface === 'terminal') test(`${surface}: an agent in the panel carries its tokens, working time and engine-priced cost`, async ($, on) => {
+  test(`${surface}: an agent in the panel carries its tokens, working time and engine-priced cost`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1000, window: 200_000, percent: 1 }, rateLimits: [], cost: { usd: 0 } } }))
@@ -803,7 +800,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await band.find({ type: 'Text', text: 'Org pricing' })).toBeUndefined()
   })
 
-  if (surface === 'terminal') test(`${surface}: two agents whose requests used the same tokens each get their own cost`, async ($, on) => {
+  test(`${surface}: two agents whose requests used the same tokens each get their own cost`, async ($, on) => {
     engine(on)
     mock.clock(on)
     on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1000, window: 200_000, percent: 1 }, rateLimits: [], cost: { usd: 0 } } }))
@@ -825,7 +822,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(costs).toEqual(['$0.2500', '$0.2500'])
   })
 
-  if (surface === 'terminal') test(`${surface}: an agent's name puts its transcript in the main view, and the panel leads back to the main one`, async ($, on) => {
+  test(`${surface}: an agent's name puts its transcript in the main view, and the panel leads back to the main one`, async ($, on) => {
     engine(on)
     mock.clock(on)
     on('agent.list', () => ({
@@ -872,7 +869,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([await after.find({ key: 'view-a2' }), await after.find({ type: 'Text', text: 'general-purpose' })].map(Boolean)).toEqual([false, true])
   })
 
-  if (surface === 'terminal') test(`${surface}: a finished agent stays a minute after it ends, even once Claude Code drops it, then leaves the panel`, async ($, on) => {
+  test(`${surface}: a finished agent stays a minute after it ends, even once Claude Code drops it, then leaves the panel`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     let list: { id: string; description: string; type: string; status: AgentStatus }[] = [{ id: 'a1', description: 'Org pricing', type: 'Explore', status: 'running' }]
@@ -927,7 +924,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await Promise.all(['stop-x', 'stop-y', 'dismiss-y'].map(async key => Boolean(await ui.find({ key }))))).toEqual([true, true, false])
   })
 
-  if (surface === 'terminal') test(`${surface}: a long agent type is cut short so its card keeps one title row`, async ($, on) => {
+  test(`${surface}: a long agent type is cut short so its card keeps one title row`, async ($, on) => {
     engine(on)
     mock.clock(on)
     on('agent.list', () => ({ value: [{ id: 'a1', description: 'Review', type: 'compound-engineering:ce-code-review', status: 'running' as AgentStatus }] }))
@@ -936,7 +933,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([name.endsWith('… ›'), cellsOf(name) <= METER - 9 - 10 + 2]).toEqual([true, true])
   })
 
-  if (surface === 'terminal') test(`${surface}: a running agent's stop asks once more, then stops it through TaskStop`, async ($, on) => {
+  test(`${surface}: a running agent's stop asks once more, then stops it through TaskStop`, async ($, on) => {
     const { agent } = stoppable(on)
     const calls: { tool: string; task_id?: string; consent?: string }[] = []
     on('tool.call', ($, e) => {
@@ -966,7 +963,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     ])
   })
 
-  if (surface === 'terminal') test(`${surface}: an armed stop goes back to rest after four seconds without stopping anything`, async ($, on) => {
+  test(`${surface}: an armed stop goes back to rest after four seconds without stopping anything`, async ($, on) => {
     const { clock } = stoppable(on)
     let stops = 0
     on('tool.call', () => (stops++, { result: {} as never }))
@@ -979,7 +976,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([(await ui.find({ key: 'stop-a1' }))?.text, stops]).toEqual(['■ Stop', 0])
   })
 
-  if (surface === 'terminal') test(`${surface}: a stop Claude Code refuses or cannot make says why`, async ($, on) => {
+  test(`${surface}: a stop Claude Code refuses or cannot make says why`, async ($, on) => {
     stoppable(on)
     const toasts: string[] = []
     on('ui.toast', ($, e) => (toasts.push(e.text), { value: undefined }))
@@ -1002,7 +999,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(toasts).toEqual(['Claude Code cannot stop agents here'])
   })
 
-  if (surface === 'terminal') test(`${surface}: dismissing a finished agent slides its card out, rolls its rows shut, and a later poll leaves it out`, async ($, on) => {
+  test(`${surface}: dismissing a finished agent slides its card out, rolls its rows shut, and a later poll leaves it out`, async ($, on) => {
     const { clock, agent, lists } = stoppable(on)
     await $.turn.start({ text: 'go', turnId: 't1', agentId: 'a1' })
     agent.status = 'completed'
@@ -1036,7 +1033,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([lists() > polled, await ui.find({ key: 'view-a1' }), await ui.find({ type: 'Text', text: 'No agents running.' })].map(Boolean)).toEqual([true, false, true])
   })
 
-  if (surface === 'terminal') test(`${surface}: a finished agent resumed after it left the panel comes back, sliding in, working again`, async ($, on) => {
+  test(`${surface}: a finished agent resumed after it left the panel comes back, sliding in, working again`, async ($, on) => {
     const { clock, agent } = stoppable(on)
     await $.turn.start({ text: 'go', turnId: 't1', agentId: 'a1' })
     agent.status = 'completed'
@@ -1058,7 +1055,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([(await ui.find({ key: 'stop-a1' }))?.text, await ui.find({ key: 'dismiss-a1' })]).toEqual(['■ Stop', undefined])
   })
 
-  if (surface === 'terminal') test(`${surface}: an agent's cache countdown runs from when its request was sent, not from when its answer ended`, async ($, on) => {
+  test(`${surface}: an agent's cache countdown runs from when its request was sent, not from when its answer ended`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     mockSession(on, { agents: () => [{ id: 'a1', description: 'a1', type: 'Explore', status: 'running' as AgentStatus }] })
@@ -1082,7 +1079,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect((await ui.findAll({ type: 'Text' })).find(text => /^ +\d+m\d+s$/.test(text.text ?? ''))?.text).toBe('  4m30s')
   })
 
-  if (surface === 'terminal') test(`${surface}: a finished agent's cache row dims and reads "if resumed" while it stays warm`, async ($, on) => {
+  test(`${surface}: a finished agent's cache row dims and reads "if resumed" while it stays warm`, async ($, on) => {
     const { agent } = stoppable(on)
     on('turn.step', async function* ($, e) {
       const usage = { model: 'claude-opus-5-5', input_tokens: 10, output_tokens: 100, cache_read_input_tokens: 1000, cache_creation_input_tokens: 500 }
@@ -1103,7 +1100,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await row()).toEqual(['  5m00s', P.muted, true])
   })
 
-  if (surface === 'terminal') test(`${surface}: a confirmed stop runs a red fuse round its card, which a refusal drains back`, async ($, on) => {
+  test(`${surface}: a confirmed stop runs a red fuse round its card, which a refusal drains back`, async ($, on) => {
     const { clock, agent } = stoppable(on)
     const P = paletteOf('classic', false)
     let answer: { deny?: string } = {}
@@ -1146,7 +1143,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await Promise.all([refused, stopped])
   })
 
-  if (surface === 'terminal') test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, async ($, on) => {
+  test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     const ids = ['a1', 'a2', 'a3']
@@ -1194,7 +1191,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     const decision = (attributes: Record<string, string>) =>
       $.telemetry.log({ to: 'collector', event: 'tool_decision', attributes: { tool_name: 'Bash', ...attributes }, loggedAt: '2026-10-15T00:00:00.000Z' })
     const before = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    expect(await before.find({ type: 'Text', text: /auto mode/i })).toBeUndefined()
+    expect(await before.find({ type: 'Text', text: 'auto mode' })).toBeUndefined()
     await before.unmount()
 
     await decision({ decision: 'accept', source: 'config', classifier_verdict: 'allow', permission_mode: 'auto' })
@@ -1203,12 +1200,12 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await decision({ decision: 'reject', source: 'config', classifier_verdict: 'unavailable', permission_mode: 'auto' })
     await decision({ decision: 'accept', source: 'user_temporary', permission_mode: 'default' })
     const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    expect(await ui.find({ type: 'Text', text: /auto mode/i })).toBeDefined()
-    const counts = await Promise.all(['allowed', 'blocked'].map(key => figureIn(ui, `n-session-${key}`)))
+    expect(await ui.find({ type: 'Text', text: 'auto mode' })).toBeDefined()
+    const counts = await Promise.all(['allowed', 'blocked'].map(async key => (await ui.find({ type: 'Text', in: `n-session-${key}` }))?.text))
     expect(counts).toEqual(['2', '1'])
   })
 
-  if (surface === 'terminal') test(`${surface}: a pasted screenshot gets a button that opens it until its placeholder goes`, async ($, on) => {
+  test(`${surface}: a pasted screenshot gets a button that opens it until its placeholder goes`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     mock.env(on, { HOME: '/home/me', OS: 'Windows_NT', TEMP: 'C:\\Temp' })
@@ -1252,7 +1249,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([reads, ran.filter(argv => argv[0] === 'powershell').length]).toEqual([0, 1])
   })
 
-  if (surface === 'terminal') test(`${surface}: a screenshot's button goes with a broken placeholder, a capture that lands late shows none, and a recall reads no clipboard`, async ($, on) => {
+  test(`${surface}: a screenshot's button goes with a broken placeholder, a capture that lands late shows none, and a recall reads no clipboard`, async ($, on) => {
     engine(on)
     mock.clock(on)
     mock.env(on, { HOME: '/home/me', OS: 'Windows_NT', TEMP: 'C:\\Temp' })
@@ -1296,7 +1293,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(captures).toBe(2)
   })
 
-  if (surface === 'terminal') test(`${surface}: the box's sidebar control opens and closes the panel, its chevron turning`, async ($, on) => {
+  test(`${surface}: the box's sidebar control opens and closes the panel, its chevron turning`, async ($, on) => {
     const opened: (true | undefined)[] = []
     const atClose: unknown[] = []
     engine(on, { opened, onClose: async () => void atClose.push(await offset()) })
@@ -1354,7 +1351,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([opened, turned, atClose, await curtain()]).toEqual([[true, true], [9, 5, 3, 1, 0, 0, 0], [40], undefined])
   })
 
-  if (surface === 'terminal') test(`${surface}: a pick on a row too full for its confirm slides the row left to make room`, async ($, on) => {
+  test(`${surface}: a pick on a row too full for its confirm slides the row left to make room`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     mock.env(on, { HOME: '/home/me' })
@@ -1392,7 +1389,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([cellsTo(await row(), 'pick-model-opus'), await ui.find({ key: 'confirm' })]).toEqual([unmoved, undefined])
   })
 
-  if (surface === 'terminal') test(`${surface}: a session started before its conversation arrives seeds it once it does`, async ($, on) => {
+  test(`${surface}: a session started before its conversation arrives seeds it once it does`, async ($, on) => {
     let isLoaded = false
     engine(on, { turns: () => (isLoaded ? 2 : 0) })
     const clock = mock.clock(on)
@@ -1420,7 +1417,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([await figure('out'), await figure('cacheRead'), (await ui.find({ key: 'effort', in: 'chip-effort' }))?.text]).toEqual(['20', '300', 'high effort'])
   })
 
-  if (surface === 'terminal') test(`${surface}: a session the process goes on under, resumed or cleared, is seeded again`, async ($, on) => {
+  test(`${surface}: a session the process goes on under, resumed or cleared, is seeded again`, async ($, on) => {
     engine(on, { turns: () => 2 })
     const clock = mock.clock(on)
     let id = 'abc'
@@ -1460,7 +1457,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(reads).toBe(2)
   })
 
-  if (surface === 'terminal') test(`${surface}: while Claude works the model's and the effort's chips glisten in their picker colours`, async ($, on) => {
+  test(`${surface}: while Claude works the model's and the effort's chips glisten in their picker colours`, async ($, on) => {
     engine(on)
     mock.clock(on)
     mockSession(on, { settings: () => ({ modelSettings: { 'claude-sonnet-6': { effortLevel: 'xhigh' } } }) })
@@ -1491,7 +1488,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([effort.all.length, effort.all.includes('yellow'), effort.all.includes('#f2f288'), effort.chevron, effort.isBold]).toEqual([5, true, true, 5, false])
   })
 
-  if (surface === 'terminal') test(`${surface}: a model switch shows the effort Claude Code keeps for that model, and /effort moves the chip at once`, async ($, on) => {
+  test(`${surface}: a model switch shows the effort Claude Code keeps for that model, and /effort moves the chip at once`, async ($, on) => {
     engine(on)
     mock.clock(on)
     let model = 'claude-opus-5-5'
@@ -1519,7 +1516,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await chip()).toBe('medium effort')
   })
 
-  if (surface === 'terminal') test(`${surface}: the cache card says nothing is cached until the first request writes it`, async ($, on) => {
+  test(`${surface}: the cache card says nothing is cached until the first request writes it`, async ($, on) => {
     engine(on)
     mock.clock(on)
     on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1000, window: 200_000, percent: 1 }, rateLimits: [], cost: { usd: 0 } } }))
@@ -1531,7 +1528,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([await has('Nothing cached in this session yet.'), await has('● warm')]).toEqual([false, true])
   })
 
-  if (surface === 'terminal') test(`${surface}: a new session shows the last reading of the rate windows before its first request`, async ($, on) => {
+  test(`${surface}: a new session shows the last reading of the rate windows before its first request`, async ($, on) => {
     const kept = engine(on)
     const at = Date.parse('2026-10-14T12:00:00Z')
     mock.clock(on, { now: at })
@@ -1554,7 +1551,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(kept.get('rate')).toEqual(live)
   })
 
-  if (surface === 'terminal') test(`${surface}: a pitwall theme repaints the box and the panel, its light one in its light palette`, async ($, on) => {
+  test(`${surface}: a pitwall theme repaints the box and the panel, its light one in its light palette`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     mockSession(on, { settings: () => ({ effortLevel: 'xhigh' }) })
@@ -1616,7 +1613,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     return { clock, band, writes, change }
   }
 
-  if (surface === 'terminal') test(`${surface}: a pitwall theme picked in /theme repaints the box in its palette`, async ($, on) => {
+  test(`${surface}: a pitwall theme picked in /theme repaints the box in its palette`, async ($, on) => {
     const { band, change } = await themed($, on, 'dark')
     const sonnet = async () => (await band.findAll({ type: 'Text', in: 'chip-model' })).find(text => text.props.color)?.props.color
     await change('theme', 'custom:pitwall:nord-light', 'dark')
@@ -1636,9 +1633,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.end({ reason: 'prompt_input_exit', sessionId: 'abc', resume: { id: 'abc' } })
     const tty = '/dev/ttys009'
     const [night, day] = ['10;#c0caf5|11;#1a1b26', '10;#3760bf|11;#e1e2e7']
-    expect([cleared, writes]).toEqual(
-      surface === 'terminal' ? [4, [[night, ''], [day, tty], ['110|111', tty], [day, tty], ['110|111', tty]]] : [0, []],
-    )
+    expect([cleared, writes]).toEqual([4, [[night, ''], [day, tty], ['110|111', tty], [day, tty], ['110|111', tty]]])
   })
 
   test(`${surface}: a background write waits out the redraw, and only the last colour asked for is written`, async ($, on) => {
@@ -1652,14 +1647,14 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await clock.advance(30)
     const waiting = writes.length
     await clock.advance(1000)
-    expect([waiting, writes.map(([osc]) => osc)]).toEqual(surface === 'terminal' ? [1, ['10;#c0caf5|11;#1a1b26', '10;#f8f8f2|11;#282a36']] : [0, []])
+    expect([waiting, writes.map(([osc]) => osc)]).toEqual([1, ['10;#c0caf5|11;#1a1b26', '10;#f8f8f2|11;#282a36']])
   })
 
   test(`${surface}: on Windows a theme paints the background through Claude Code's console`, async ($, on) => {
     const { clock, writes } = await themed($, on, 'custom:pitwall:tokyo-night-dark', 'Windows_NT')
     await clock.advance(1000)
     await $.session.end({ reason: 'prompt_input_exit', sessionId: 'abc', resume: { id: 'abc' } })
-    expect(writes).toEqual(surface === 'terminal' ? [['10;#c0caf5|11;#1a1b26', ''], ['110|111', 'CONOUT$']] : [])
+    expect(writes).toEqual([['10;#c0caf5|11;#1a1b26', ''], ['110|111', 'CONOUT$']])
   })
 
   test(`${surface}: classic leaves the terminal's background alone`, async ($, on) => {
@@ -1699,10 +1694,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.tool.call({ tool: 'Bash', command: 'npm test\nmore', tool_use_id: 'toolu_bash' } as never)
     const bash = await mount(row('Bash', { command: 'npm test\nmore' }, 'toolu_bash'))
     const old = await mount(row('Read', { file_path: '/home/me/notes.md' }, 'toolu_old'))
-    if (surface === 'desktop') {
-      expect([await edit.find({ key: 'tool-row' }), await bash.find({ key: 'tool-row' })]).toEqual([undefined, undefined])
-      return
-    }
     expect(await textIn(edit)).toEqual(['●:#9ece6a', 'Edit:#9ece6a', 'src/a.ts:#c0caf5', '+3:#9ece6a', '-2:#f7768e'])
     expect(await textIn(bash)).toEqual(['●:#7aa2f7', 'Bash:#7aa2f7', 'npm test:#c0caf5', '1.2s:#565f89'])
     expect(await textIn(old)).toEqual(['●:#7dcfff', 'Read:#7dcfff', '~/notes.md:#c0caf5'])
@@ -1736,10 +1727,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
     const text = ['Two runs:', '', '| run | ms |', '|-----|---:|', '| **a** | 12 |', '| b | 340 |', '', 'And the raw form:', '```', '| x | y |', '|---|---|', '```'].join('\n')
     const reply = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AssistantMessage', requestId: 'r1', props: { text, isFirstOfReply: true } })
-    if (surface === 'desktop') {
-      expect([await prompt.find({ key: 'prompt-row' }), await reply.find({ key: 'reply' })]).toEqual([undefined, undefined])
-      return
-    }
     const outline = await prompt.find({ key: 'prompt-row' })
     expect([outline?.props.borderStyle, outline?.text, await notice.find({ key: 'prompt-row' })]).toEqual(['round', '❯ fix the bar', undefined])
     const markdown = (await reply.findAll({ type: 'Markdown' })).map(m => m.props.text)
@@ -1773,7 +1760,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
     await $.session.start({ cwd: '/home/me/repo', surface, isInteractive: true })
     const pane = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    const card = async () => (await pane.find({ type: 'Text', text: surface === 'terminal' ? '✶ Fable 5.1' : 'Fable 5.1' })) !== undefined
+    const card = async () => (await pane.find({ type: 'Text', text: '✶ Fable 5.1' })) !== undefined
     expect(await card()).toBe(false)
 
     isAdvised = true
@@ -1817,7 +1804,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
     await $.telemetry.log(apiRequest({ query_source: 'agent:builtin:Explore', cost_usd: 1, input_tokens: 2, output_tokens: 3, cache_read_tokens: 0, cache_creation_tokens: 0 }))
     const pane = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    const figure = async (key: string) => `${key} ${await figureIn(pane, `n-${key}`)}`
+    const figure = async (key: string) => `${key} ${(await pane.find({ type: 'Text', in: `n-${key}` }))?.text}`
     const want = {
       'a1-advisor-calls': '2',
       'a1-advisor-usd': '$0.0300',
@@ -1828,10 +1815,10 @@ for (const surface of ['terminal', 'desktop'] as const) {
       'cost-agents': '$0.9700',
     }
     expect(await Promise.all(Object.keys(want).map(figure))).toEqual(Object.entries(want).map(([key, text]) => `${key} ${text}`))
-    expect(await pane.find({ type: 'Text', text: surface === 'terminal' ? '✶ Fable 5.1' : 'Fable 5.1' })).toBeDefined()
+    expect(await pane.find({ type: 'Text', text: '✶ Fable 5.1' })).toBeDefined()
   })
 
-  if (surface === 'terminal') test(`${surface}: a narrow panel keeps every row of every card on one line inside it`, async ($, on) => {
+  test(`${surface}: a narrow panel keeps every row of every card on one line inside it`, async ($, on) => {
     engine(on)
     const at = Date.parse('2026-10-14T12:00:00Z')
     const clock = mock.clock(on, { now: at })
@@ -1913,7 +1900,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     ])
   })
 
-  if (surface === 'terminal') test(`${surface}: a narrow box keeps every line inside the column, and the wire only reaches a pick on the first row of choices`, async ($, on) => {
+  test(`${surface}: a narrow box keeps every line inside the column, and the wire only reaches a pick on the first row of choices`, async ($, on) => {
     const opened: (true | undefined)[] = []
     engine(on, { opened })
     const clock = mock.clock(on)
@@ -2036,241 +2023,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
 
     expect(await ui.find({ key: 'compact' })).toBeDefined()
   })
-
-  type Mounted = Pick<Awaited<ReturnType<Engine['ui']['mount']>>, 'find' | 'findAll'>
-  const textOfKey = (ui: Mounted) => async (key: string) => (await ui.find({ key }))?.text
-  const drawsNative = async (ui: Mounted) => [
-    (await ui.findAll({ type: 'Client' })).length,
-    (await ui.findAll({ type: 'Text' })).filter(text => /[─-▟]/.test(text.text ?? '')).map(text => text.text),
-  ]
-
-  if (surface === 'desktop') test(`${surface}: the band draws the session as native text, a meter and a spark, with no Client for the page to drop`, async ($, on) => {
-    await seeded($, on, seeds[0] as Seed)
-    const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
-    expect(await Promise.all(['n-pct', 'n-used', 'n-in', 'n-out', 'n-in-delta'].map(textOfKey(ui)))).toEqual(['50%', '100.0K', '100', '7', undefined])
-    for (const text of ['Context', 'Input', 'Output', 'Cache read', 'Cache write', ' / 200K', 'main', '↑2', '+5', '−1', '1 untracked', 'Sidebar', 'Ready']) {
-      expect((await ui.find({ text })) ? text : `missing: ${text}`).toBe(text)
-    }
-    expect(await Promise.all(['chip-model', 'chip-effort', 'Opus 5.5', 'xhigh'].map(async look => Boolean((await ui.find({ key: look })) ?? (await ui.find({ text: look })))))).toEqual([false, false, false, false])
-    expect((await ui.find({ type: 'Link', text: 'repo' }))?.props.href).toBe('https://github.com/me/repo')
-    expect(await drawsNative(ui)).toEqual([0, []])
-    const meter = async (mounted: typeof ui) => String((await mounted.findAll({ type: 'Svg' })).find(svg => svg.props.alt === 'Context 50% full')?.props.source)
-    const idle = await meter(ui)
-    const icons = (await ui.findAll({ type: 'Svg' })).map(svg => svg.props.alt).filter(alt => alt !== '')
-    expect([icons, idle.match(/<rect /g)?.length, idle.includes('<animate')]).toEqual([
-      ['Project', 'Branch', 'Ready', 'Sidebar', 'Context', 'Context 50% full', 'Input', 'Output', 'Cache read', 'Cache write'],
-      20,
-      false,
-    ])
-
-    const working = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: { ...BAND, isWorking: true } })
-    const spark = (await working.findAll({ type: 'Svg' })).find(svg => svg.props.alt === 'Working')?.props
-    const sheen = await meter(working)
-    expect([
-      String(spark?.source).match(/<line /g)?.length,
-      [String(spark?.source).includes('type="scale" values=".22;1;1;.22"'), String(spark?.source).includes('type="rotate"')],
-      Boolean(await working.find({ text: 'Ready' })),
-      sheen.includes('values="-28;78;78"'),
-      [sheen.includes('clipPath id="lit"'), sheen.includes('clipPath id="dark"')],
-    ]).toEqual([11, [true, true], false, true, [true, false]])
-    const again = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: { ...BAND, isWorking: true } })
-    const sparkAgain = (await again.findAll({ type: 'Svg' })).find(svg => svg.props.alt === 'Working')?.props
-    expect([await meter(again) === sheen, sparkAgain?.source === spark?.source]).toEqual([true, true])
-  })
-
-  if (surface === 'desktop') test(`${surface}: the band adds each request's tokens to the totals and marks what the turn added`, async ($, on) => {
-    engine(on)
-    mock.clock(on)
-    on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], cost: { usd: 0 } } }))
-    const usage = { model: 'claude-opus-5-5', input_tokens: 1500, output_tokens: 150, cache_read_input_tokens: 0, cache_creation_input_tokens: 1200 }
-    on('turn.step', async function* ($, e) {
-      return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn' as const, usage }
-    })
-    await $.session.measure({ context: { tokens: 84_000, window: 200_000, percent: 42 }, rateLimits: [], changed: ['context'] })
-    await $.turn.start({ text: 'hi', turnId: 't1' })
-    for await (const _ of $.turn.step({ turnId: 't1', index: 0, model: 'claude-opus-5-5', effort: 'xhigh', messageCount: 1 })) {
-    }
-    const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
-    const keys = ['n-pct', 'n-used', 'n-in', 'n-in-delta', 'n-cacheWrite-delta', 'n-cacheRead-delta']
-    expect(await Promise.all(keys.map(textOfKey(ui)))).toEqual(['42%', '84.0K', '1.5K', '+1.5K', '+1.2K', undefined])
-  })
-
-  if (surface === 'desktop') test(`${surface}: the band's sidebar control opens and closes the panel at once, and past 85% it offers to compact`, async ($, on) => {
-    const opened: (true | undefined)[] = []
-    let closes = 0
-    engine(on, { opened, onClose: async () => void closes++ })
-    mock.clock(on)
-    let compacts = 0
-    on('session.compact', () => (compacts++, { skip: 'a test' }))
-    let moves = 0
-    on('state.set', { plugin: 'pitwall', key: 'motion' }, ($, e, next) => (moves++, next(e)))
-    await $.session.measure({ context: { tokens: 180_000, window: 200_000, percent: 90 }, rateLimits: [], changed: ['context'] })
-    const ui = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AbovePrompt', props: BAND })
-    expect((await ui.find({ key: 'panel' }))?.text).toBe('Sidebar')
-    await ui.press({ key: 'panel' })
-    expect([opened, (await ui.find({ key: 'panel' }))?.text]).toEqual([[true], 'Hide sidebar'])
-    await ui.press({ key: 'panel' })
-    expect([closes, (await ui.find({ key: 'panel' }))?.text, moves]).toEqual([1, 'Sidebar', 0])
-    await ui.press({ key: 'compact' })
-    expect(compacts).toBe(1)
-  })
-
-  if (surface === 'desktop') test(`${surface}: the panel draws each card natively: usage against its pace, the session and who spent it, the cache, the advisor`, async ($, on) => {
-    await seeded($, on, seeds[0] as Seed)
-    const cold = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    for (const text of ['Cold', 'Lasts 5m idle', 'Next call', 'to rewrite ', 'If warm']) expect((await cold.find({ type: 'Text', text })) ? text : `missing: ${text}`).toBe(text)
-    expect([await cold.find({ key: 'cache-left' }), ...(await Promise.all(['n-cache-next', 'n-cache-tokens', 'n-cache-other'].map(textOfKey(cold))))]).toEqual([undefined, '$0.5000', '100.0K', '$0.0200'])
-    await cold.unmount()
-    await $.telemetry.log(apiRequest({ query_source: 'repl_main_thread', cost_usd: 0.25, model: 'claude-opus-5-5', cache_creation_1h_tokens: 1000, duration_ms: 90_000 }))
-    const pane = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    expect(await pane.find({ key: 'cache-left' })).toBeDefined()
-    const figures = {
-      'n-usage-five_hour': '42%',
-      'n-usage-five_hour-burn': '18% under pace',
-      'n-usage-seven_day': '20%',
-      'n-usage-seven_day-burn': '6% ahead of pace',
-      'n-session-messages': '1',
-      'n-cost-total': '$0.3000',
-      'n-cost-main': '$0.2200',
-      'n-cost-advisor': '$0.0300',
-      'n-cost-advisor-share': '10%',
-      'n-cost-earlier': '$0.0500',
-      'n-cache-next': '$0.0200',
-      'n-cache-tokens': '100.0K',
-      'n-cache-other': '$0.8000',
-      'n-advisor-calls': '2',
-      'n-advisor-in': '2.0K',
-      'n-advisor-out': '200',
-      'n-advisor-usd': '$0.0300',
-      'n-advisor-share': '10%',
-    }
-    for (const [key, text] of Object.entries(figures)) expect(`${key} ${await textOfKey(pane)(key)}`).toBe(`${key} ${text}`)
-    for (const text of ['USAGE', 'Resets in 2h', 'Pace 60%', 'Resets in 6d', 'SESSION', 'Messages', 'Transcript', 'Warm', '58m30s left', 'Next call', 'If cold', 'Fable 6', 'Claude Code v2.1.299']) {
-      expect((await pane.find({ type: 'Text', text })) ? text : `missing: ${text}`).toBe(text)
-    }
-    expect((await pane.find({ key: 'cost-split' }))?.children.length).toBe(3)
-    expect((await pane.find({ type: 'Link', text: 'Changelog' }))?.props.href).toBe('https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md')
-    expect(await drawsNative(pane)).toEqual([0, []])
-  })
-
-  if (surface === 'desktop') test(`${surface}: the cost card reads a dollar or more in cents, and a sliver of the split as under 1%`, async ($, on) => {
-    engine(on)
-    mock.clock(on)
-    on('session.usage', () => ({ value: { startedAt: 0, context: { tokens: 1, window: 200_000, percent: 1 }, rateLimits: [], cost: { usd: 1234.5601 } } }))
-    await $.telemetry.log(apiRequest({ query_source: 'repl_main_thread', cost_usd: 1234.56 }))
-    await $.telemetry.log(apiRequest({ query_source: 'auto_mode', cost_usd: 0.0001 }))
-    const pane = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    const keys = ['n-cost-total', 'n-cost-main', 'n-cost-main-share', 'n-cost-background', 'n-cost-background-share']
-    expect(await Promise.all(keys.map(textOfKey(pane)))).toEqual(['$1,234.56', '$1,234.56', '>99%', '$0.0001', '<1%'])
-  })
-
-  if (surface === 'desktop') test(`${surface}: a section's header folds it at once, says what it holds, and keeps the choice`, async ($, on) => {
-    const kept = engine(on)
-    mock.clock(on)
-    let moves = 0
-    on('state.set', { plugin: 'pitwall', key: 'motion' }, ($, e, next) => (moves++, next(e)))
-    await $.session.measure({ context: { tokens: 1, window: 200_000, percent: 1 }, rateLimits: [{ kind: 'five_hour', percentUsed: 23 }], changed: ['rateLimits'] })
-    const pane = await $.ui.mount({ plugin: 'pitwall', surface, component: 'Pane', requestId: 'sidebar', props: PANE })
-    const look = async () => [Boolean(await pane.find({ key: 'n-usage-five_hour' })), Boolean(await pane.find({ type: 'Text', text: '5-hour 23%' })), kept.get('folded'), moves]
-    expect(await look()).toEqual([true, false, undefined, 0])
-    expect(await pane.find({ type: 'Text', text: 'Nothing cached in this session yet.' })).toBeDefined()
-    await pane.press({ key: 'fold-USAGE' })
-    expect(await look()).toEqual([false, true, ['USAGE'], 0])
-    await pane.press({ key: 'fold-USAGE' })
-    expect(await look()).toEqual([true, false, [], 0])
-  })
-
-  if (surface === 'desktop') test(`${surface}: an agent's card carries its figures, stops through TaskStop once confirmed, and a finished one dismisses at once`, async ($, on) => {
-    const { agent } = stoppable(on)
-    let moves = 0
-    on('state.set', { plugin: 'pitwall', key: 'motion' }, ($, e, next) => (moves++, next(e)))
-    const calls: { tool: string; task_id?: string; consent?: string }[] = []
-    on('tool.call', ($, e) => {
-      calls.push(e as never)
-      agent.status = 'killed'
-      return { result: { message: 'Successfully stopped task: a1', task_id: 'a1', task_type: 'local_agent' } as never }
-    })
-    on('turn.step', async function* ($, e) {
-      const usage = { model: 'claude-opus-5-5', input_tokens: 10, output_tokens: 100, cache_read_input_tokens: 1000, cache_creation_input_tokens: 500 }
-      return { turnId: e.turnId, index: e.index, answer: '', toolUses: [], stopReason: 'end_turn' as const, usage }
-    })
-    await $.turn.start({ text: 'go', turnId: 't1', agentId: 'a1' })
-    for await (const _ of $.turn.step({ turnId: 't1', index: 0, model: 'claude-opus-5-5', effort: 'high', messageCount: 1, agentId: 'a1' })) {
-    }
-    const ui = await mountPane(surface, $)
-    const text = textOfKey(ui)
-    expect([...(await Promise.all(['name-a1', 'stop-a1', 'dismiss-a1'].map(text))), await ui.find({ key: 'view-a1' })]).toEqual(['Explore', 'Stop', undefined, undefined])
-    expect(await Promise.all(['n-a1-calls', 'n-a1-in', 'n-a1-out', 'n-a1-context', 'n-a1-cacheRead', 'n-a1-cacheWrite'].map(text))).toEqual(['1', '10', '100', '1.5K', '1.0K', '500'])
-    for (const want of ['Working', 'Org pricing', 'Opus 5.5 · high', '5m00s']) expect((await ui.find({ type: 'Text', text: want })) ? want : `missing: ${want}`).toBe(want)
-
-    await ui.press({ key: 'stop-a1' })
-    expect([await text('stop-a1'), calls.length]).toEqual(['Confirm stop', 0])
-    await ui.press({ key: 'stop-a1' })
-    expect(calls.map(call => [call.tool, call.task_id, call.consent])).toEqual([['TaskStop', 'a1', expect.stringContaining('pressed "Stop" then "Confirm stop" in the pitwall panel')]])
-    expect([await text('stop-a1'), await text('dismiss-a1'), Boolean(await ui.find({ type: 'Text', text: '✗ Killed' }))]).toEqual([undefined, 'Dismiss', true])
-
-    await ui.press({ key: 'dismiss-a1' })
-    expect([await ui.find({ key: 'agent-a1' }), Boolean(await ui.find({ type: 'Text', text: 'No agents running.' })), moves]).toEqual([undefined, true, 0])
-  })
-
-  if (surface === 'desktop') test(`${surface}: a confirmed stop reads "Stopping…" in a red card until Claude Code answers, and a refusal puts the stop back and says why`, async ($, on) => {
-    const { clock } = stoppable(on)
-    const toasts: string[] = []
-    on('ui.toast', ($, e) => (toasts.push(e.text), { value: undefined }))
-    on('tool.call', async () => {
-      await clock.sleep(240)
-      return { deny: 'The user declined to stop the agent' }
-    })
-    await $.turn.start({ text: 'go', turnId: 't1', agentId: 'a1' })
-    const ui = await mountPane(surface, $)
-    await ui.press({ key: 'stop-a1' })
-    const refused = ui.press({ key: 'stop-a1' })
-    await clock.settle()
-    const look = async () => [
-      Boolean(await ui.find({ type: 'Text', text: 'Stopping…' })),
-      (await ui.find({ key: 'agent-a1' }))?.props.borderColor,
-      (await ui.find({ key: 'agent-a1' }))?.props.borderDimColor,
-      await textOfKey(ui)('stop-a1'),
-      await textOfKey(ui)('dismiss-a1'),
-    ]
-    expect(await look()).toEqual([true, 'error', false, undefined, undefined])
-    await clock.advance(240)
-    await refused
-    expect([...(await look()), toasts]).toEqual([false, 'claude', true, 'Stop', undefined, ['The user declined to stop the agent']])
-  })
-
-  if (surface === 'desktop') test(`${surface}: an agent's card names it without offering the view the app refuses, a finished one reads done, and every section folds`, async ($, on) => {
-    engine(on)
-    mock.clock(on)
-    on('agent.list', () => ({
-      value: [
-        { id: 'a1', description: 'Org pricing', type: 'Explore', status: 'running' as AgentStatus },
-        { id: 'a2', description: 'Old search', type: 'general-purpose', status: 'completed' as AgentStatus },
-      ],
-    }))
-    const asked: (string | undefined)[] = []
-    on('ui.view', ($, e) => (asked.push(e.agentId), { value: { deny: 'no main view here' } }))
-    await $.turn.start({ text: 'go', turnId: 't1', agentId: 'a1' })
-    await $.turn.start({ text: 'go', turnId: 't2', agentId: 'a2' })
-
-    const ui = await mountPane(surface, $)
-    const buttons = (await ui.findAll({ type: 'Button' })).map(button => String(button.props.key))
-    const done = (await ui.find({ key: 'agent-a2' }))?.props
-    expect([
-      buttons.filter(key => key.startsWith('view-')),
-      await textOfKey(ui)('name-a1'),
-      await textOfKey(ui)('name-a2'),
-      Boolean(await ui.find({ type: 'Text', text: '✓ Done' })),
-      [done?.borderColor, done?.borderDimColor],
-      asked,
-    ]).toEqual([[], 'Explore', 'general-purpose', true, ['success', true], []])
-
-    const isShown = async (key: string) => (await ui.find({ key })) !== undefined
-    for (const section of ['SESSION', 'CACHE', 'AGENTS']) await ui.press({ key: `fold-${section}` })
-    expect([Boolean(await ui.find({ type: 'Text', text: 'Messages' })), await isShown('agent-a1'), await isShown('fold-AGENTS'), Boolean(await ui.find({ type: 'Text', text: '1 working' }))]).toEqual([false, false, true, true])
-    for (const section of ['SESSION', 'CACHE', 'AGENTS']) await ui.press({ key: `fold-${section}` })
-    expect([Boolean(await ui.find({ type: 'Text', text: 'Messages' })), await isShown('agent-a1')]).toEqual([true, true])
-  })
 }
 
 const alerts = (on: On) => {
@@ -2365,4 +2117,41 @@ test('alerts: with sounds off nothing starts', { options: { sounds: false } }, a
   await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
   for (let i = 0; i < 20; i++) await nudge($)
   expect(ran).toEqual([])
+})
+
+const SIDEBAR = { command: 'sidebar', args: '', origin: { kind: 'composer' as const }, presentation: { isFullscreen: false, columns: 140 } }
+
+test('desktop: a session only the desktop app draws hears no alert and opens no panel', async ($, on) => {
+  const opened: (true | undefined)[] = []
+  engine(on, { opened })
+  mock.env(on, { HOME: '/home/me', OS: 'Windows_NT' })
+  on('session.surfaces', () => ({ value: ['desktop'] }))
+  const ran = alerts(on)
+  await $.classic.PermissionRequest({ tool_name: 'Edit', tool_input: { file_path: '/repo/src/a.ts' }, cwd: '/repo' })
+  await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
+  await $.session.measure({ context: { tokens: 90, window: 100, percent: 90 }, rateLimits: [{ kind: 'five_hour', percentUsed: 95, resetsAt: 'A' }], changed: ['context', 'rateLimits'] })
+  for (let i = 0; i < 40; i++) await nudge($)
+  const said = await $.command.run(SIDEBAR)
+  expect([ran, opened, said.text]).toEqual([[], [], 'pitwall is off in the desktop app.'])
+})
+
+test('desktop: a session a terminal draws too sounds its alerts and opens its panel', async ($, on) => {
+  const opened: (true | undefined)[] = []
+  engine(on, { opened })
+  mock.env(on, { HOME: '/home/me', OS: 'Windows_NT' })
+  on('session.surfaces', () => ({ value: ['terminal', 'desktop'] }))
+  const ran = alerts(on)
+  await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
+  for (let i = 0; i < 50 && ran.length < 1; i++) await nudge($)
+  const said = await $.command.run(SIDEBAR)
+  expect([ran.map(env => env.PITWALL_SOUND), opened.length, said.text]).toEqual([['chimes.wav'], 1, 'Side panel opened.'])
+})
+
+test('desktop: the box and the panel are left to Claude Code', async ($, on) => {
+  engine(on)
+  mock.clock(on)
+  const band = await $.ui.mount({ plugin: 'pitwall', surface: 'desktop', component: 'AbovePrompt', props: BAND })
+  const pane = await $.ui.mount({ plugin: 'pitwall', surface: 'desktop', component: 'Pane', requestId: 'sidebar', props: PANE })
+  const drawn = [await band.drawn(), await pane.drawn()] as { type: string }[]
+  expect(drawn.map(tree => tree.type)).toEqual(['engine', 'engine'])
 })
