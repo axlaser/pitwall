@@ -8,7 +8,7 @@ import { READY_CELLS, WORKING_CELLS } from './claude'
 import { apportion } from './split'
 import type { Figure } from './count'
 import { ground, keepGround, unground } from './ground'
-import { notify } from './notify'
+import { isDesktopOnly, notify } from './notify'
 import { isKnownLightTheme, paletteOf, pitwallTheme } from './theme'
 import { promptRow, replyBlock, toolRow } from './history'
 import type { Palette } from './theme'
@@ -430,7 +430,7 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || (e.surface !== 'terminal' && e.surface !== 'desktop')) return next(e)
+    if (e.props.hasSurvey || e.surface !== 'terminal') return next(e)
     const { P } = await paint($)
     if (e.surface === 'terminal') ground($, (await read($, grounded)) && P.bg ? { bg: P.bg, text: P.text } : null)
     if (!isPanelOffered && e.viewport?.isFullscreen === true) {
@@ -598,13 +598,14 @@ export const register: Register = (on, options) => {
           <Text color="composerSidebarBackground">{lines.map(() => '▌').join('\n')}</Text>
         </Box>
         {pct >= 85 && !e.props.isWorking && (
-          <Button key="compact" label="compact context" onPress={() => void $.session.compact()} />
+          <Button key="compact" label="compact context" onPress={() => void $.session.compact().catch(() => undefined)} />
         )}
       </Box>
     )
   })
 
   on('command.run', { command: 'sidebar' }, async $ => {
+    if (await isDesktopOnly($)) return { text: 'pitwall is off in the desktop app.' }
     const isPlaced = await openPanel($)
     return { text: isPlaced ? 'Side panel opened.' : 'The panel opens beside the transcript in fullscreen, from 110 columns.' }
   })
@@ -625,7 +626,8 @@ export const register: Register = (on, options) => {
     return r
   }).catch(($, e, next) => next(e))
 
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e, pass) => {
+    if (e.surface === 'desktop') return pass(e)
     const { P } = await paint($)
     const [ags, armed, t, mainAdvisor, agentAdvisors, r, sp, n, m, fast, c, folds, moving, bytes, v] = await Promise.all([
       read($, agents),
@@ -1077,10 +1079,10 @@ export const register: Register = (on, options) => {
         ),
       }
     })
-    const agentBody = agentItems.length > 0 ? agentItems : [{ rows: 1, body: () => say('No agents in this session yet.', 'No agents yet.') }]
+    const agentBody = agentItems.length > 0 ? agentItems : [{ rows: 1, body: () => say('No agents running.', 'None running.') }]
     sections.push({
       name: 'AGENTS',
-      summary: working > 0 ? `${working} working` : ags.length > 0 ? `${ags.length} done` : 'none yet',
+      summary: working > 0 ? `${working} working` : ags.length > 0 ? `${ags.length} done` : 'none running',
       tint: working > 0 ? P.accent : P.muted,
       rows: agentBody.reduce((sum, item) => sum + item.rows, 0),
       body: () => <Box flexDirection="column">{agentBody.map(item => item.body())}</Box>,

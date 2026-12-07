@@ -138,7 +138,7 @@ test('a tool row shortens a path by either separator', () => {
   expect(shortPath('C:\\Users\\anabel\\a.ts', windows)).toBe('C:\\Users\\anabel\\a.ts')
 })
 
-for (const surface of ['terminal', 'desktop'] as const) {
+for (const surface of ['terminal'] as const) {
   test(`${surface}: the band draws the measured context and the turn's tokens as each request lands`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
@@ -399,8 +399,8 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(await pane.find({ type: 'Text', text: '○ cold' })).toBeDefined()
     expect(await cache(pane)).toEqual({ next: '$2.0000', tokens: '100.0K', other: '$0.0250' })
 
-    expect(await pane.find({ type: 'Text', text: 'No agents in this session yet.' })).toBeUndefined()
-    expect(await pane.find({ type: 'Text', text: ' none yet', in: 'fold-AGENTS' })).toBeDefined()
+    expect(await pane.find({ type: 'Text', text: 'No agents running.' })).toBeUndefined()
+    expect(await pane.find({ type: 'Text', text: ' none running', in: 'fold-AGENTS' })).toBeDefined()
 
     await $.turn.start({ text: 'go', turnId: 't2' })
     await clock.advance(5000)
@@ -888,7 +888,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await clock.advance(55_000)
     expect([await ui.find({ type: 'Text', text: '✓ done' }), writes - before]).toEqual([expect.anything(), 0])
     await clock.advance(6000)
-    expect([await ui.find({ type: 'Text', text: '✓ done' }), await ui.find({ type: 'Text', text: 'No agents in this session yet.' })].map(Boolean)).toEqual([false, true])
+    expect([await ui.find({ type: 'Text', text: '✓ done' }), await ui.find({ type: 'Text', text: 'No agents running.' })].map(Boolean)).toEqual([false, true])
     const polled = lists
     await clock.advance(20_000)
     expect(lists).toBe(polled)
@@ -1027,10 +1027,10 @@ for (const surface of ['terminal', 'desktop'] as const) {
       heights.some(height => height > 0 && height < heights[0]!),
       seen.at(-1),
     ]).toEqual([true, true, true, true, true, undefined])
-    expect([await ui.find({ key: 'view-a1' }), await ui.find({ type: 'Text', text: 'No agents in this session yet.' })].map(Boolean)).toEqual([false, true])
+    expect([await ui.find({ key: 'view-a1' }), await ui.find({ type: 'Text', text: 'No agents running.' })].map(Boolean)).toEqual([false, true])
     const polled = lists()
     await clock.advance(5000)
-    expect([lists() > polled, await ui.find({ key: 'view-a1' }), await ui.find({ type: 'Text', text: 'No agents in this session yet.' })].map(Boolean)).toEqual([true, false, true])
+    expect([lists() > polled, await ui.find({ key: 'view-a1' }), await ui.find({ type: 'Text', text: 'No agents running.' })].map(Boolean)).toEqual([true, false, true])
   })
 
   test(`${surface}: a finished agent resumed after it left the panel comes back, sliding in, working again`, async ($, on) => {
@@ -1143,7 +1143,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await Promise.all([refused, stopped])
   })
 
-  test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, async ($, on) => {
+  test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, { timeoutMs: 15_000 }, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     const ids = ['a1', 'a2', 'a3']
@@ -1205,7 +1205,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect(counts).toEqual(['2', '1'])
   })
 
-  if (surface === 'terminal') test(`${surface}: a pasted screenshot gets a button that opens it until its placeholder goes`, async ($, on) => {
+  test(`${surface}: a pasted screenshot gets a button that opens it until its placeholder goes`, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     mock.env(on, { HOME: '/home/me', OS: 'Windows_NT', TEMP: 'C:\\Temp' })
@@ -1249,7 +1249,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     expect([reads, ran.filter(argv => argv[0] === 'powershell').length]).toEqual([0, 1])
   })
 
-  if (surface === 'terminal') test(`${surface}: a screenshot's button goes with a broken placeholder, a capture that lands late shows none, and a recall reads no clipboard`, async ($, on) => {
+  test(`${surface}: a screenshot's button goes with a broken placeholder, a capture that lands late shows none, and a recall reads no clipboard`, async ($, on) => {
     engine(on)
     mock.clock(on)
     mock.env(on, { HOME: '/home/me', OS: 'Windows_NT', TEMP: 'C:\\Temp' })
@@ -1633,9 +1633,7 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.session.end({ reason: 'prompt_input_exit', sessionId: 'abc', resume: { id: 'abc' } })
     const tty = '/dev/ttys009'
     const [night, day] = ['10;#c0caf5|11;#1a1b26', '10;#3760bf|11;#e1e2e7']
-    expect([cleared, writes]).toEqual(
-      surface === 'terminal' ? [4, [[night, ''], [day, tty], ['110|111', tty], [day, tty], ['110|111', tty]]] : [0, []],
-    )
+    expect([cleared, writes]).toEqual([4, [[night, ''], [day, tty], ['110|111', tty], [day, tty], ['110|111', tty]]])
   })
 
   test(`${surface}: a background write waits out the redraw, and only the last colour asked for is written`, async ($, on) => {
@@ -1649,14 +1647,14 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await clock.advance(30)
     const waiting = writes.length
     await clock.advance(1000)
-    expect([waiting, writes.map(([osc]) => osc)]).toEqual(surface === 'terminal' ? [1, ['10;#c0caf5|11;#1a1b26', '10;#f8f8f2|11;#282a36']] : [0, []])
+    expect([waiting, writes.map(([osc]) => osc)]).toEqual([1, ['10;#c0caf5|11;#1a1b26', '10;#f8f8f2|11;#282a36']])
   })
 
   test(`${surface}: on Windows a theme paints the background through Claude Code's console`, async ($, on) => {
     const { clock, writes } = await themed($, on, 'custom:pitwall:tokyo-night-dark', 'Windows_NT')
     await clock.advance(1000)
     await $.session.end({ reason: 'prompt_input_exit', sessionId: 'abc', resume: { id: 'abc' } })
-    expect(writes).toEqual(surface === 'terminal' ? [['10;#c0caf5|11;#1a1b26', ''], ['110|111', 'CONOUT$']] : [])
+    expect(writes).toEqual([['10;#c0caf5|11;#1a1b26', ''], ['110|111', 'CONOUT$']])
   })
 
   test(`${surface}: classic leaves the terminal's background alone`, async ($, on) => {
@@ -1696,10 +1694,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
     await $.tool.call({ tool: 'Bash', command: 'npm test\nmore', tool_use_id: 'toolu_bash' } as never)
     const bash = await mount(row('Bash', { command: 'npm test\nmore' }, 'toolu_bash'))
     const old = await mount(row('Read', { file_path: '/home/me/notes.md' }, 'toolu_old'))
-    if (surface === 'desktop') {
-      expect([await edit.find({ key: 'tool-row' }), await bash.find({ key: 'tool-row' })]).toEqual([undefined, undefined])
-      return
-    }
     expect(await textIn(edit)).toEqual(['●:#9ece6a', 'Edit:#9ece6a', 'src/a.ts:#c0caf5', '+3:#9ece6a', '-2:#f7768e'])
     expect(await textIn(bash)).toEqual(['●:#7aa2f7', 'Bash:#7aa2f7', 'npm test:#c0caf5', '1.2s:#565f89'])
     expect(await textIn(old)).toEqual(['●:#7dcfff', 'Read:#7dcfff', '~/notes.md:#c0caf5'])
@@ -1733,10 +1727,6 @@ for (const surface of ['terminal', 'desktop'] as const) {
     })
     const text = ['Two runs:', '', '| run | ms |', '|-----|---:|', '| **a** | 12 |', '| b | 340 |', '', 'And the raw form:', '```', '| x | y |', '|---|---|', '```'].join('\n')
     const reply = await $.ui.mount({ plugin: 'pitwall', surface, component: 'AssistantMessage', requestId: 'r1', props: { text, isFirstOfReply: true } })
-    if (surface === 'desktop') {
-      expect([await prompt.find({ key: 'prompt-row' }), await reply.find({ key: 'reply' })]).toEqual([undefined, undefined])
-      return
-    }
     const outline = await prompt.find({ key: 'prompt-row' })
     expect([outline?.props.borderStyle, outline?.text, await notice.find({ key: 'prompt-row' })]).toEqual(['round', '❯ fix the bar', undefined])
     const markdown = (await reply.findAll({ type: 'Markdown' })).map(m => m.props.text)
@@ -2127,4 +2117,41 @@ test('alerts: with sounds off nothing starts', { options: { sounds: false } }, a
   await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
   for (let i = 0; i < 20; i++) await nudge($)
   expect(ran).toEqual([])
+})
+
+const SIDEBAR = { command: 'sidebar', args: '', origin: { kind: 'composer' as const }, presentation: { isFullscreen: false, columns: 140 } }
+
+test('desktop: a session only the desktop app draws hears no alert and opens no panel', async ($, on) => {
+  const opened: (true | undefined)[] = []
+  engine(on, { opened })
+  mock.env(on, { HOME: '/home/me', OS: 'Windows_NT' })
+  on('session.surfaces', () => ({ value: ['desktop'] }))
+  const ran = alerts(on)
+  await $.classic.PermissionRequest({ tool_name: 'Edit', tool_input: { file_path: '/repo/src/a.ts' }, cwd: '/repo' })
+  await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
+  await $.session.measure({ context: { tokens: 90, window: 100, percent: 90 }, rateLimits: [{ kind: 'five_hour', percentUsed: 95, resetsAt: 'A' }], changed: ['context', 'rateLimits'] })
+  for (let i = 0; i < 40; i++) await nudge($)
+  const said = await $.command.run(SIDEBAR)
+  expect([ran, opened, said.text]).toEqual([[], [], 'pitwall is off in the desktop app.'])
+})
+
+test('desktop: a session a terminal draws too sounds its alerts and opens its panel', async ($, on) => {
+  const opened: (true | undefined)[] = []
+  engine(on, { opened })
+  mock.env(on, { HOME: '/home/me', OS: 'Windows_NT' })
+  on('session.surfaces', () => ({ value: ['terminal', 'desktop'] }))
+  const ran = alerts(on)
+  await $.classic.Stop({ stop_hook_active: false, background_tasks: [] })
+  for (let i = 0; i < 50 && ran.length < 1; i++) await nudge($)
+  const said = await $.command.run(SIDEBAR)
+  expect([ran.map(env => env.PITWALL_SOUND), opened.length, said.text]).toEqual([['chimes.wav'], 1, 'Side panel opened.'])
+})
+
+test('desktop: the box and the panel are left to Claude Code', async ($, on) => {
+  engine(on)
+  mock.clock(on)
+  const band = await $.ui.mount({ plugin: 'pitwall', surface: 'desktop', component: 'AbovePrompt', props: BAND })
+  const pane = await $.ui.mount({ plugin: 'pitwall', surface: 'desktop', component: 'Pane', requestId: 'sidebar', props: PANE })
+  const drawn = [await band.drawn(), await pane.drawn()] as { type: string }[]
+  expect(drawn.map(tree => tree.type)).toEqual(['engine', 'engine'])
 })

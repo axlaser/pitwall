@@ -35,8 +35,17 @@ async function detect($: $): Promise<'windows' | 'mac' | 'linux'> {
   return (platform = (await $.fs.exists('/System/Library/Sounds')) ? 'mac' : 'linux')
 }
 
+export async function isDesktopOnly($: $): Promise<boolean> {
+  try {
+    const drawn = await $.session.surfaces()
+    return drawn.includes('desktop') && !drawn.includes('terminal')
+  } catch {
+    return false
+  }
+}
+
 export async function notify($: $, alert: Alert, isOn: boolean): Promise<void> {
-  if (!isOn) return
+  if (!isOn || (await isDesktopOnly($))) return
   await raise($, alert).catch(() => undefined)
 }
 
