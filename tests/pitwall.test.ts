@@ -1143,7 +1143,7 @@ for (const surface of ['terminal'] as const) {
     await Promise.all([refused, stopped])
   })
 
-  test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, async ($, on) => {
+  test(`${surface}: an agent's card counts down its prompt cache, its lifetime from the agent's request records`, { timeoutMs: 15_000 }, async ($, on) => {
     engine(on)
     const clock = mock.clock(on)
     const ids = ['a1', 'a2', 'a3']

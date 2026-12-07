@@ -1,6 +1,6 @@
 {
   "name": "pitwall",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A pit wall for Claude Code: a live box above the prompt (context, model, effort, git, tokens), a side panel of rate limits, the session's cost and who spent it, the prompt cache, the advisor and subagents you can stop, fourteen themes that repaint Claude Code, and alert sounds",
   "author": { "name": "axlaser" },
   "repository": "https://github.com/axlaser/pitwall",
